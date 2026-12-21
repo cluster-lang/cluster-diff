@@ -1,5 +1,7 @@
 # `cluster-diff` — Smart Semantic Diff for Code, JSON, YAML, CSV, Images & PDFs
 
+> **Status:** This project is under active development — new features will be continuously added over time, and it is **ready for testing and real-world use**.
+
 `cluster-diff` is a single, zero-dependency, **389 KB** native CLI tool written in pure **Cluster** (`cl`) that replaces `diff`, `colordiff`, `jd`, `csvdiff`, `pixelmatch`, and `diff-pdf` in one CI/developer binary.
 
 ---
