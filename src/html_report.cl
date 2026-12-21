@@ -1,0 +1,41 @@
+import std.strbuf
+import std.fs
+import diff_util
+
+fn write_html_report(out_path: string, path_a: string, path_b: string, &res: DiffResult) -> int:
+    var sb = strbuf_new(4096)
+    strbuf_push(&sb, "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">")
+    strbuf_push(&sb, "<title>cluster-diff: ")
+    strbuf_push(&sb, d_html_escape(path_a))
+    strbuf_push(&sb, " vs ")
+    strbuf_push(&sb, d_html_escape(path_b))
+    strbuf_push(&sb, "</title><style>")
+    strbuf_push(&sb, "body{font-family:ui-sans-serif,system-ui,sans-serif;background:#0d1117;color:#c9d1d9;margin:0;padding:24px;}")
+    strbuf_push(&sb, ".hdr{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px 20px;margin-bottom:18px;}")
+    strbuf_push(&sb, ".hdr h1{margin:0 0 8px 0;font-size:18px;color:#f0f6fc;}")
+    strbuf_push(&sb, ".meta{font-size:13px;color:#8b949e;display:flex;gap:16px;flex-wrap:wrap;}")
+    strbuf_push(&sb, ".badge{display:inline-block;padding:4px 10px;border-radius:6px;font-weight:600;font-size:12px;}")
+    strbuf_push(&sb, ".badge.ok{background:#1b4721;color:#56d364;}.badge.diff{background:#492b0f;color:#e3b341;}.badge.err{background:#491b1b;color:#f85149;}")
+    strbuf_push(&sb, ".diff-tbl{width:100%;border-collapse:collapse;background:#161b22;border:1px solid #30363d;border-radius:8px;overflow:hidden;font-family:ui-monospace,monospace;font-size:13px;}")
+    strbuf_push(&sb, ".diff-tbl th,.diff-tbl td{padding:4px 10px;border-bottom:1px solid #21262d;text-align:left;vertical-align:top;}")
+    strbuf_push(&sb, ".diff-tbl th{background:#21262d;color:#8b949e;font-weight:600;}")
+    strbuf_push(&sb, ".ln{width:46px;color:#6e7681;text-align:right;user-select:none;}.sig{width:18px;text-align:center;font-weight:bold;}")
+    strbuf_push(&sb, ".code{white-space:pre-wrap;word-break:break-word;}")
+    strbuf_push(&sb, "tr.hunk td{background:#13233a;color:#79c0ff;font-weight:600;padding:6px 10px;}")
+    strbuf_push(&sb, "tr.del{background:#2c1619;color:#ffa198;}tr.add{background:#12261e;color:#7ee787;}tr.mod{background:#272115;color:#e3b341;}")
+    strbuf_push(&sb, "del.wd{background:#6e2226;text-decoration:none;border-radius:3px;padding:0 2px;}")
+    strbuf_push(&sb, "ins.wi{background:#1f5c30;text-decoration:none;border-radius:3px;padding:0 2px;}")
+    strbuf_push(&sb, "</style></head><body><div class=\"hdr\"><h1>cluster-diff Report</h1><div class=\"meta\">")
+    strbuf_push(&sb, "<span><b>Mode:</b> " + d_html_escape(res.kind) + "</span>")
+    strbuf_push(&sb, "<span><b>A:</b> " + d_html_escape(path_a) + "</span>")
+    strbuf_push(&sb, "<span><b>B:</b> " + d_html_escape(path_b) + "</span>")
+    if res.identical == 1:
+        strbuf_push(&sb, "<span class=\"badge ok\">IDENTICAL</span>")
+    else:
+        strbuf_push(&sb, "<span class=\"badge diff\">" + d_html_escape(res.summary) + "</span>")
+    strbuf_push(&sb, "</div></div>")
+    strbuf_push(&sb, res.html_body)
+    strbuf_push(&sb, "</body></html>")
+    var html = strbuf_finish(&sb)
+    strbuf_free(&sb)
+    return write_text(out_path, html)
