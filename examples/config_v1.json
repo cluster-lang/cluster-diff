@@ -1,0 +1,9 @@
+{
+  "service": "auth-api",
+  "version": "1.0.0",
+  "limits": {
+    "rpm": 100,
+    "burst": 20
+  },
+  "updated_at": "2026-12-20T10:00:00Z"
+}

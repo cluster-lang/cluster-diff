@@ -1,0 +1,4 @@
+id,name,role,plan
+1,Alice,admin,pro
+2,Bob,user,free
+3,Charlie,viewer,free
